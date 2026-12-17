@@ -1,0 +1,12 @@
+Extended experiment protocol
+- Original results/benchmark.csv is preserved and was not opened for writing.
+- Full benchmark, development/held-out query split, scaling (25/50/75/100%), and pattern-count ablation are saved separately.
+- Every detailed CSV row stores one measured repetition; each experiment uses one warm-up and five measurements.
+- Correctness compares the complete ordered list of match positions for each pattern against brute force.
+- Development/held-out is a deterministic query-set split (first floor(3n/4) patterns vs remaining patterns). Exact string matching has no model training; do not describe this as ML training.
+- Scaling uses prefixes of the same corpus and fixed patterns; it is a within-corpus scaling experiment, not independent datasets.
+- Ablation varies the number of searched patterns (1..all) while holding corpus and representation fixed.
+- Timing includes per-call preprocessing (KMP/BMH tables and Aho-Corasick automaton construction) as well as search.
+- Throughput in benchmark_summary.csv uses original UTF-8 corpus bytes per second, including code-point mode.
+- Five repetitions are a small sample. Use paired tests only if repetition pairing/order is justified and inspect raw observations first.
+- The byte-prefix boundaries are adjusted to avoid cutting UTF-8 continuation bytes.

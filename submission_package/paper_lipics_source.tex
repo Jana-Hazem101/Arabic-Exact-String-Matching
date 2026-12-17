@@ -1,0 +1,112 @@
+\documentclass[a4paper,UKenglish]{lipics-v2021}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\title{Exact String Matching on Arabic and English Text: A Comparative Study of KMP, BMH, and Aho--Corasick}
+\author{Jana Hazem Othman}{Faculty of Artificial Intelligence, Kafr El-Sheikh University, Egypt}{}{}
+\authorrunning{J. H. Othman}
+\Copyright{Jana Hazem Othman}
+\ccsdesc[500]{Theory of computation~Pattern matching}
+\keywords{exact string matching, Arabic text, UTF-8, Unicode code points, KMP, BMH, Aho--Corasick}
+\begin{document}
+\maketitle
+\begin{abstract}
+This project compares KMP, Boyer--Moore--Horspool (BMH), and Aho--Corasick with brute force and a C++ standard-library baseline on Arabic and English text. Each corpus is searched as UTF-8 bytes and Unicode code points. The initial Release benchmark uses one warm-up and five measured repetitions and reports median runtime and IQR. BMH is the fastest custom implementation in all four corpus--representation conditions, while the standard-library baseline is fastest overall in three conditions. All methods report 237 Arabic and 27 English matches. The initial benchmark is retained separately from an extended run on the submission machine. In the extended run, BMH is the fastest custom implementation and the C++ standard-library baseline is fastest overall in all four conditions. The driver records individual timings, verifies complete match-position lists against brute force, and evaluates query-set partitions, corpus-prefix scaling, and pattern-count ablation. All extended timing summaries use five measured repetitions after one warm-up and are interpreted descriptively.
+\end{abstract}
+\section{Introduction}
+Exact string matching finds occurrences of a pattern in a text. Implementations over multilingual text must decide whether a symbol is a UTF-8 byte or a decoded Unicode code point. Arabic characters commonly occupy multiple UTF-8 bytes, so the representation can affect sequence length and runtime. This project studies literal exact matching only; it does not perform stemming, normalization, transliteration, or semantic retrieval.
+\section{Background and Related Work}
+KMP uses prefix-function information to avoid redundant comparisons \cite{knuth1977}. Boyer--Moore compares from right to left and uses mismatch-based shifts \cite{boyer1977}; Horspool simplifies the shift strategy for practical searching \cite{horspool1980}. Aho--Corasick builds a finite-state machine for multiple keywords and scans the text in one pass \cite{aho1975}. Other exact-search approaches include bit-parallel text searching \cite{baeza1992} and two-way string matching \cite{crochemore1991}. Arabic retrieval studies discuss normalization, stemming, and cross-language search \cite{xu2002,aljlayl2002,aljlayl2002b}. Those works provide linguistic context but are not direct benchmarks of the exact algorithms evaluated here.
+\section{Methodology}
+We implement KMP, BMH, Aho--Corasick, brute force, and repeated \texttt{std::search}. The Arabic corpus is extracted Tanzil verse text (1,307,242 UTF-8 bytes; 692,745 code points). The English corpus concatenates 20 Wikipedia text files (176,174 bytes; 173,505 code points). Four fixed Arabic patterns and five fixed English patterns are searched. One warm-up and five measured repetitions were used in both the initial and extended benchmarks. The extended driver checks complete ordered match-position lists against brute force; both Arabic and English correctness checks passed. Runtime includes per-call preprocessing; file loading and decoding are outside timed calls. Throughput is calculated using original UTF-8 bytes, including code-point mode. The extended run was performed on Windows 11 Pro (build 22631), Intel Core i7-6820HQ @ 2.70 GHz, 15.88 GB RAM, Visual Studio Build Tools 2026, MSVC toolset 14.50.35717. The exact active build configuration must be confirmed from the project build settings before submission.
+\section{Results}
+Table~\ref{tab:results} reports the initial aggregate results, preserved as a separate baseline. Table~\ref{tab:extended} reports the later device-run extended benchmark. The extended run finds BMH fastest among the three custom implementations in all four conditions, while the C++ standard-library baseline has the lowest median in all four conditions. These are descriptive results from five repetitions.
+\begin{table}[t]
+\centering
+\caption{Initial median runtime (ms); original CSV values.}
+\label{tab:results}
+\begin{tabular}{llrr}
+\toprule
+Condition & Method & Median & IQR\\
+\midrule
+Arabic bytes & Brute force & 53.4494 & 16.3177\\
+& KMP & 17.6570 & 1.6156\\
+& BMH & 3.2989 & 0.8414\\
+& Aho--Corasick & 14.5182 & 0.3126\\
+& C++ library & 1.5406 & 0.0800\\
+\midrule
+Arabic code points & Brute force & 25.3578 & 17.9890\\
+& KMP & 6.9801 & 0.3540\\
+& BMH & 3.4903 & 0.3509\\
+& Aho--Corasick & 8.3482 & 0.3159\\
+& C++ library & 3.6185 & 0.2459\\
+\midrule
+English bytes & Brute force & 9.0431 & 6.8624\\
+& KMP & 1.2765 & 0.3474\\
+& BMH & 0.7655 & 0.0654\\
+& Aho--Corasick & 1.4496 & 0.0386\\
+& C++ library & 0.1193 & 0.0008\\
+\midrule
+English code points & Brute force & 4.7458 & 5.2353\\
+& KMP & 1.6651 & 0.1410\\
+& BMH & 1.0761 & 0.0940\\
+& Aho--Corasick & 1.8125 & 0.2533\\
+& C++ library & 0.6509 & 0.0003\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]
+\centering
+\caption{Extended device-run benchmark: median runtime (IQR), milliseconds.}
+\label{tab:extended}
+\begin{tabular}{llrr}
+\toprule
+Condition & Method & Median & IQR\\
+\midrule
+Arabic bytes & Brute force & 71.5607 & 36.2071\\
+& KMP & 25.5455 & 4.9929\\
+& BMH & 4.6103 & 0.7151\\
+& Aho--Corasick & 22.9084 & 7.1798\\
+& C++ library & 2.3480 & 1.1154\\
+\midrule
+Arabic code points & Brute force & 51.6992 & 18.1748\\
+& KMP & 10.6618 & 5.3562\\
+& BMH & 6.6215 & 3.0618\\
+& Aho--Corasick & 17.6673 & 6.8461\\
+& C++ library & 6.5468 & 0.9478\\
+\midrule
+English bytes & Brute force & 13.1196 & 8.8547\\
+& KMP & 1.5896 & 1.0917\\
+& BMH & 0.9908 & 0.8053\\
+& Aho--Corasick & 2.2155 & 1.6136\\
+& C++ library & 0.1767 & 0.0551\\
+\midrule
+English code points & Brute force & 12.6645 & 4.0864\\
+& KMP & 1.7857 & 0.2121\\
+& BMH & 1.4379 & 0.1949\\
+& Aho--Corasick & 2.4750 & 0.2894\\
+& C++ library & 0.8839 & 0.1066\\
+\bottomrule
+\end{tabular}
+\end{table}
+The extended full-benchmark run reports 237 Arabic and 27 English matches for every method. Unlike the initial aggregate-only CSV, individual timing observations are retained in separate files. The original \texttt{results/benchmark.csv} was not modified.
+\section{Extended Experiments}
+The deterministic development/held-out partition is a query-set split, not machine-learning training. It evaluates subsets of the fixed hand-selected patterns and does not support generalization claims about unseen real-world queries. Scaling tests use 25\%, 50\%, 75\%, and 100\% prefixes of each same corpus; they are within-corpus measurements, not independent datasets. Median runtimes generally increase with prefix size, but some points fluctuate, so no strict linear scaling law is claimed. Pattern-count ablation varies the number of patterns from one to the full set while holding corpus and representation fixed. Since preprocessing is included in each timed call, increasing pattern count can increase setup cost, particularly for the multi-pattern automaton. These results are exploratory and descriptive; five repetitions are insufficient for strong inferential claims.
+\section{Discussion and Limitations}
+Code-point mode reduces the sequence length substantially for Arabic but only slightly for the English corpus. Runtime changes differ by algorithm, so sequence length alone does not determine performance. The corpora differ in size and pattern count; the English articles form one combined corpus rather than 20 independent datasets. The original CSV contains only medians and IQRs, so paired statistical tests cannot be reconstructed. Five repetitions are a small sample. Code-point equality is not grapheme-cluster equality or canonical equivalence. The extended run includes full-position correctness, individual timing output, query-set partitions, corpus-prefix scaling, and pattern-count ablation. Both corpus-level correctness checks passed. The query split is not machine-learning training, and the scaling experiment uses prefixes of the same corpus.
+\section{Conclusion}
+In both benchmark runs BMH is the fastest custom implementation in all four conditions. In the extended run, the C++ library baseline is fastest overall in all four conditions. These findings are descriptive and limited to the selected corpora and fixed patterns. The extended run records the CPU, RAM, OS, Visual Studio Build Tools release, and MSVC toolset. The exact active build configuration (including Release/x64 and optimization flags) still requires confirmation from the project settings and should not be inferred from the installed toolset alone.
+\paragraph{AI usage statement.} Generative AI assisted with code drafting/review, experiment organization, documentation, analysis, and manuscript preparation. The author is responsible for execution, verification, understanding, and truthful reporting.
+\bibliographystyle{plainurl}
+\begin{thebibliography}{10}
+\bibitem{knuth1977} D. E. Knuth, J. H. Morris, Jr., and V. R. Pratt. Fast pattern matching in strings. \emph{SIAM J. Comput.}, 6(2):323--350, 1977. doi:10.1137/0206024.
+\bibitem{boyer1977} R. S. Boyer and J. S. Moore. A fast string searching algorithm. \emph{Commun. ACM}, 20(10):762--772, 1977. doi:10.1145/359842.359859.
+\bibitem{aho1975} A. V. Aho and M. J. Corasick. Efficient string matching: An aid to bibliographic search. \emph{Commun. ACM}, 18(6):333--340, 1975. doi:10.1145/360825.360855.
+\bibitem{horspool1980} R. N. Horspool. Practical fast searching in strings. \emph{Softw. Pract. Exper.}, 10(6):501--506, 1980. doi:10.1002/spe.4380100608.
+\bibitem{baeza1992} R. Baeza-Yates and G. H. Gonnet. A new approach to text searching. \emph{Commun. ACM}, 35(10):74--82, 1992. doi:10.1145/135239.135243.
+\bibitem{crochemore1991} M. Crochemore and D. Perrin. Two-way string-matching. \emph{J. ACM}, 38(3):651--675, 1991. doi:10.1145/116825.116845.
+\bibitem{xu2002} J. Xu, A. Fraser, and R. Weischedel. Empirical studies in strategies for Arabic retrieval. In \emph{Proc. SIGIR}, 2002. doi:10.1145/564376.564424.
+\bibitem{aljlayl2002} M. Aljlayl and O. Frieder. On Arabic search: Improving the retrieval effectiveness via a light stemming approach. In \emph{Proc. CIKM}, pp. 340--347, 2002. doi:10.1145/584792.584848.
+\bibitem{aljlayl2002b} M. Aljlayl, O. Frieder, and D. Grossman. On bidirectional English--Arabic search. \emph{JASIST}, 53(13):1139--1151, 2002. doi:10.1002/asi.10143.
+\end{thebibliography}
+\end{document}

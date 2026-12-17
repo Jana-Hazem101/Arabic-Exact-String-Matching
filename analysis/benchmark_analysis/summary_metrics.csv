@@ -1,0 +1,5 @@
+dataset,representation,best_custom_algorithm,best_custom_median_ms,best_custom_speedup_vs_bruteforce,library_median_ms,library_speedup_vs_best_custom,all_match_counts_equal
+Arabic_Tanzil,UTF8_bytes,BMH,3.2989,16.202188608323986,1.5406,2.14130858107231,True
+Arabic_Tanzil,Unicode_codepoints,BMH,3.4903,7.2652207546629235,3.6185,0.9645709548155312,True
+English_Wikipedia_20_articles,UTF8_bytes,BMH,0.7655,11.81332462442848,0.1193,6.416596814752724,True
+English_Wikipedia_20_articles,Unicode_codepoints,BMH,1.0761,4.410184927051389,0.6509,1.6532493470579197,True
